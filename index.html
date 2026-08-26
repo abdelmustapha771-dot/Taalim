@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="لعبة تعليمية للأطفال (4-7 سنوات) لتعلم الأرقام والحروف والأيام والشهور والفصول بثلاث لغات: العربية، الفرنسية، الإنجليزية.">
+<meta name="theme-color" content="#FFC93C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لعبة الأطفال">
+<meta property="og:title" content="🌟 لعبة تعليمية للأطفال · Jeu éducatif · Kids Learning Game">
+<meta property="og:description" content="أرقام · حروف · أيام · شهور · فصول — بثلاث لغات، بأصوات وألوان ممتعة للأطفال من 4 إلى 7 سنوات.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FFC93C'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
+<title>لعبة تعليمية للأطفال 🌟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6E5;
+    --ink:#3B2F63;
+    --coral:#FF6B6B;
+    --sun:#FFC93C;
+    --sky:#4EA8DE;
+    --grass:#6BCB77;
+    --grape:#9B5DE5;
+    --pink:#FF8FB1;
+    --line:#3B2F63;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%; margin:0;}
+  body{
+    font-family:'Fredoka', sans-serif;
+    background: radial-gradient(circle at 20% 10%, #FFE9B8 0%, var(--cream) 45%, #FFEFD6 100%);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:14px;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  #app{
+    width:100%; max-width:420px;
+    aspect-ratio:9/16;
+    max-height:920px;
+    background:#fff;
+    border-radius:32px;
+    border:6px solid var(--ink);
+    box-shadow:10px 10px 0 var(--ink);
+    position:relative;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .scene{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    padding:18px 16px;
+    opacity:0; pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .scene.active{opacity:1; pointer-events:auto;}
+
+  /* ---------- decor blobs ---------- */
+  .blob{position:absolute; border-radius:50%; opacity:.35; z-index:0;}
+  .b1{width:140px;height:140px; background:var(--sun); top:-40px; left:-40px;}
+  .b2{width:100px;height:100px; background:var(--sky); bottom:-30px; right:-30px;}
+
+  /* ---------- HOME ---------- */
+  #home h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800; text-align:center; margin:6px 0 2px; font-size:26px; line-height:1.25; z-index:1;
+  }
+  #home .sub{
+    text-align:center; font-size:13px; color:#7a6da0; margin:0 0 14px; z-index:1;
+  }
+  .menu{
+    display:flex; flex-direction:column; gap:10px; z-index:1; overflow-y:auto; padding-bottom:6px;
+  }
+  .cat-btn{
+    display:flex; align-items:center; gap:12px;
+    border:4px solid var(--ink); border-radius:20px;
+    padding:12px 14px; cursor:pointer; background:#fff;
+    box-shadow:5px 5px 0 var(--ink);
+    transition:transform .08s ease;
+    font-family:inherit;
+  }
+  .cat-btn:active{transform:translate(4px,4px); box-shadow:1px 1px 0 var(--ink);}
+  .cat-emoji{font-size:34px; width:48px; text-align:center;}
+  .cat-txt{display:flex; flex-direction:column; text-align:right; flex:1;}
+  .cat-txt b{font-family:'Baloo 2'; font-size:17px;}
+  .cat-txt span{font-size:11px; color:#7a6da0;}
+
+  /* ---------- GAME ---------- */
+  #game{padding:14px 14px;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; z-index:1;}
+  .iconbtn{
+    border:3px solid var(--ink); background:#fff; border-radius:14px;
+    width:40px; height:40px; font-size:18px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:3px 3px 0 var(--ink);
+  }
+  .iconbtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+  .score{
+    font-family:'Baloo 2'; font-weight:700; font-size:16px;
+    background:var(--sun); border:3px solid var(--ink); border-radius:14px; padding:4px 12px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .prompt-card{
+    margin-top:14px; border:4px solid var(--ink); border-radius:24px;
+    background:linear-gradient(180deg,#fff, #FFF3DC);
+    box-shadow:5px 5px 0 var(--ink);
+    padding:18px 12px 14px; text-align:center; flex-shrink:0; z-index:1;
+  }
+  .prompt-lang-tag{
+    display:inline-block; font-size:11px; font-weight:700; padding:3px 10px;
+    border-radius:999px; border:2px solid var(--ink); margin-bottom:8px;
+  }
+  .prompt-main{
+    font-family:'Baloo 2'; font-weight:800; font-size:44px; line-height:1.1; margin:2px 0 4px;
+    word-break:break-word;
+  }
+  .prompt-sub{font-size:13px; color:#7a6da0; min-height:16px;}
+  .speak-btn{
+    margin-top:8px; border:3px solid var(--ink); background:var(--sky); color:#fff;
+    border-radius:14px; padding:6px 16px; font-family:'Fredoka'; font-weight:600; font-size:13px;
+    cursor:pointer; box-shadow:3px 3px 0 var(--ink);
+  }
+  .speak-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+
+  .instr{
+    text-align:center; font-size:12.5px; color:#7a6da0; margin:10px 0 8px; z-index:1;
+  }
+
+  .answers{
+    display:flex; flex-direction:column; gap:12px; flex:1; z-index:1;
+    justify-content:center;
+  }
+  .ans-btn{
+    border:4px solid var(--ink); border-radius:22px; cursor:pointer;
+    font-family:'Baloo 2'; font-weight:700; font-size:30px; color:var(--ink);
+    padding:14px 10px; text-align:center; background:#fff;
+    box-shadow:5px 5px 0 var(--ink);
+    transition:transform .08s ease, background .15s ease;
+  }
+  .ans-btn:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink);}
+  .ans-btn.c0{background:#FFE1E1;}
+  .ans-btn.c1{background:#E4F3FF;}
+  .ans-btn.c2{background:#E7FBE9;}
+  .ans-btn.correct{background:var(--grass) !important; color:#fff; animation:pop .35s ease;}
+  .ans-btn.wrong{background:var(--coral) !important; color:#fff; animation:shake .4s ease;}
+  .ans-btn[disabled]{pointer-events:none;}
+
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+  .feedback{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px; background:rgba(255,255,255,.97);
+    opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:5; padding:20px; text-align:center;
+  }
+  .feedback.show{opacity:1; pointer-events:auto;}
+  .feedback .emoji{font-size:70px; animation:pop .5s ease;}
+  .feedback .word{font-family:'Baloo 2'; font-weight:800; font-size:26px; margin:2px 0;}
+  .feedback .tri{display:flex; flex-direction:column; gap:2px; font-size:15px; color:#5c4d85; margin-bottom:6px;}
+  .feedback .tri b{color:var(--ink);}
+  .next-btn{
+    font-family:'Baloo 2'; font-weight:700; font-size:17px; color:#fff;
+    background:var(--grape); border:4px solid var(--ink); border-radius:18px;
+    padding:10px 26px; cursor:pointer; box-shadow:4px 4px 0 var(--ink);
+  }
+  .next-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+
+  .stars-row{display:flex; gap:4px; font-size:20px;}
+
+  ::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= HOME SCREEN ================= -->
+  <div class="scene active" id="home">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <h1>🌟 لعبة تعليمية<br>Jeu éducatif · Learning Game 🌟</h1>
+    <p class="sub">اختر فئة · Choisis une catégorie · Choose a category</p>
+    <div class="menu" id="menu"></div>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div class="scene" id="game">
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn">🏠</button>
+      <div class="score">⭐ <span id="scoreVal">0</span></div>
+      <button class="iconbtn" id="muteBtn">🔊</button>
+    </div>
+
+    <div class="prompt-card">
+      <span class="prompt-lang-tag" id="langTag">AR</span>
+      <div class="prompt-main" id="promptMain">؟</div>
+      <div class="prompt-sub" id="promptSub"></div>
+      <button class="speak-btn" id="speakBtn">🔁 استمع / Écouter / Listen</button>
+    </div>
+
+    <p class="instr" id="instrTxt">اختر الإجابة الصحيحة</p>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="emoji" id="fbEmoji">🎉</div>
+      <div class="word" id="fbWord"></div>
+      <div class="tri" id="fbTri"></div>
+      <button class="next-btn" id="nextBtn">التالي ▶</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= DATA ================= */
+const CATS = {
+  numbers: {
+    emoji:'🔢', ar:'الأرقام', fr:'Les nombres', en:'Numbers', color:'#FF6B6B',
+    items:[
+      {v:'1',ar:'واحد',fr:'Un',en:'One'},{v:'2',ar:'اثنان',fr:'Deux',en:'Two'},
+      {v:'3',ar:'ثلاثة',fr:'Trois',en:'Three'},{v:'4',ar:'أربعة',fr:'Quatre',en:'Four'},
+      {v:'5',ar:'خمسة',fr:'Cinq',en:'Five'},{v:'6',ar:'ستة',fr:'Six',en:'Six'},
+      {v:'7',ar:'سبعة',fr:'Sept',en:'Seven'},{v:'8',ar:'ثمانية',fr:'Huit',en:'Eight'},
+      {v:'9',ar:'تسعة',fr:'Neuf',en:'Nine'},{v:'10',ar:'عشرة',fr:'Dix',en:'Ten'}
+    ],
+    mode:'number' // shows digit as answer, name rotates language
+  },
+  letters: {
+    emoji:'🔤', ar:'الحروف', fr:'Les lettres', en:'Letters', color:'#4EA8DE',
+    scripts:{
+      ar:['ا','ب','ت','ث','ج','ح','خ','د','ر','س','ش','ص','ط','ع','ف','ق','ل','م','ن','ه','و','ي'],
+      latin:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+    },
+    mode:'letter'
+  },
+  days: {
+    emoji:'📅', ar:'الأيام', fr:'Les jours', en:'Days', color:'#FFC93C',
+    items:[
+      {ar:'الأحد',fr:'Dimanche',en:'Sunday'},{ar:'الاثنين',fr:'Lundi',en:'Monday'},
+      {ar:'الثلاثاء',fr:'Mardi',en:'Tuesday'},{ar:'الأربعاء',fr:'Mercredi',en:'Wednesday'},
+      {ar:'الخميس',fr:'Jeudi',en:'Thursday'},{ar:'الجمعة',fr:'Vendredi',en:'Friday'},
+      {ar:'السبت',fr:'Samedi',en:'Saturday'}
+    ],
+    mode:'word'
+  },
+  months: {
+    emoji:'🗓️', ar:'الشهور', fr:'Les mois', en:'Months', color:'#6BCB77',
+    items:[
+      {ar:'يناير',fr:'Janvier',en:'January'},{ar:'فبراير',fr:'Février',en:'February'},
+      {ar:'مارس',fr:'Mars',en:'March'},{ar:'أبريل',fr:'Avril',en:'April'},
+      {ar:'مايو',fr:'Mai',en:'May'},{ar:'يونيو',fr:'Juin',en:'June'},
+      {ar:'يوليو',fr:'Juillet',en:'July'},{ar:'أغسطس',fr:'Août',en:'August'},
+      {ar:'سبتمبر',fr:'Septembre',en:'September'},{ar:'أكتوبر',fr:'Octobre',en:'October'},
+      {ar:'نوفمبر',fr:'Novembre',en:'November'},{ar:'ديسمبر',fr:'Décembre',en:'December'}
+    ],
+    mode:'word'
+  },
+  seasons: {
+    emoji:'🍂', ar:'الفصول', fr:'Les saisons', en:'Seasons', color:'#9B5DE5',
+    items:[
+      {ar:'الربيع',fr:'Printemps',en:'Spring',icon:'🌸'},
+      {ar:'الصيف',fr:'Été',en:'Summer',icon:'☀️'},
+      {ar:'الخريف',fr:'الخريف'.length?'Automne':'','fr2':'Automne',en:'Autumn',icon:'🍂'},
+      {ar:'الشتاء',fr:'Hiver',en:'Winter',icon:'❄️'}
+    ],
+    mode:'season'
+  }
+};
+// fix seasons fr field cleanly
+CATS.seasons.items = [
+  {ar:'الربيع',fr:'Printemps',en:'Spring',icon:'🌸'},
+  {ar:'الصيف',fr:'Été',en:'Summer',icon:'☀️'},
+  {ar:'الخريف',fr:'Automne',en:'Autumn',icon:'🍂'},
+  {ar:'الشتاء',fr:'Hiver',en:'Winter',icon:'❄️'}
+];
+
+const LANGS = ['ar','fr','en'];
+const LANG_NAME = {ar:'AR',fr:'FR',en:'EN'};
+const SPEECH_CODE = {ar:'ar-SA',fr:'fr-FR',en:'en-US'};
+const INSTR = {
+  ar:'اختر الإجابة الصحيحة',
+  fr:'Choisis la bonne réponse',
+  en:'Pick the correct answer'
+};
+const NEXT_TXT = {ar:'التالي ▶',fr:'Suivant ▶',en:'Next ▶'};
+
+let state = { catKey:null, cat:null, score:0, lang:'ar', current:null, muted:false, script:'ar' };
+
+document.getElementById('app').addEventListener('pointerdown', function once(){
+  try{ unlockAudio(); }catch(e){}
+}, { once:true });
+
+/* ================= BUILD MENU ================= */
+const menu = document.getElementById('menu');
+Object.entries(CATS).forEach(([key,c])=>{
+  const btn = document.createElement('div');
+  btn.className='cat-btn';
+  btn.style.borderColor = 'var(--ink)';
+  btn.innerHTML = `<div class="cat-emoji">${c.emoji}</div>
+    <div class="cat-txt"><b>${c.ar}</b><span>${c.fr} · ${c.en}</span></div>`;
+  btn.style.background = c.color+'22';
+  btn.addEventListener('click', ()=>{ unlockAudio(); startCategory(key); });
+  menu.appendChild(btn);
+});
+
+function showScene(id){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  showScene('home');
+});
+document.getElementById('muteBtn').addEventListener('click', (e)=>{
+  state.muted = !state.muted;
+  e.target.textContent = state.muted ? '🔇' : '🔊';
+});
+document.getElementById('speakBtn').addEventListener('click', ()=>{ unlockAudio(); speakCurrent(true); });
+document.getElementById('nextBtn').addEventListener('click', ()=> nextRound());
+
+function startCategory(key){
+  state.catKey = key;
+  state.cat = CATS[key];
+  state.score = 0;
+  document.getElementById('scoreVal').textContent = 0;
+  showScene('game');
+  nextRound();
+}
+
+function pick(arr,n,excludeIdx){
+  const pool = arr.map((v,i)=>i).filter(i=>i!==excludeIdx);
+  const out = [];
+  while(out.length<n && pool.length){
+    const r = Math.floor(Math.random()*pool.length);
+    out.push(pool.splice(r,1)[0]);
+  }
+  return out;
+}
+
+function nextRound(){
+  document.getElementById('feedback').classList.remove('show');
+  const cat = state.cat;
+  const lang = LANGS[Math.floor(Math.random()*LANGS.length)];
+  state.lang = lang;
+  document.getElementById('instrTxt').textContent = INSTR[lang];
+  document.getElementById('instrTxt').dir = lang==='ar' ? 'rtl':'ltr';
+  document.getElementById('langTag').textContent = LANG_NAME[lang];
+
+  let correctIdx, options, renderPrompt, renderOption;
+
+  if(cat.mode==='number'){
+    correctIdx = Math.floor(Math.random()*cat.items.length);
+    const item = cat.items[correctIdx];
+    document.getElementById('promptMain').textContent = item[lang];
+    document.getElementById('promptMain').dir = lang==='ar' ? 'rtl':'ltr';
+    document.getElementById('promptSub').textContent = '🔢';
+    state.current = {correct:item.v, correctFull:item};
+    const distractIdx = pick(cat.items, 2, correctIdx);
+    options = [correctIdx, ...distractIdx].map(i=>cat.items[i].v);
+    renderOption = (v)=>v;
+  }
+  else if(cat.mode==='letter'){
+    const script = Math.random()<0.5 ? 'ar' : 'latin';
+    state.script = script;
+    const letters = cat.scripts[script];
+    correctIdx = Math.floor(Math.random()*letters.length);
+    const letter = letters[correctIdx];
+    document.getElementById('promptMain').textContent = letter;
+    document.getElementById('promptMain').dir = script==='ar' ? 'rtl':'ltr';
+    document.getElementById('promptSub').textContent = script==='ar' ? 'ابحث عن نفس الحرف' : 'find the same letter';
+    document.getElementById('langTag').textContent = script==='ar' ? 'AR' : (lang==='fr'?'FR':'EN');
+    state.current = {correct:letter, correctFull:{ar:letter,fr:letter,en:letter}, script};
+    const distractIdx = pick(letters, 2, correctIdx);
+    options = [correctIdx, ...distractIdx].map(i=>letters[i]);
+    renderOption = (v)=>v;
+  }
+  else if(cat.mode==='word'){
+    correctIdx = Math.floor(Math.random()*cat.items.length);
+    const item = cat.items[correctIdx];
+    document.getElementById('promptMain').textContent = item[lang];
+    document.getElementById('promptMain').dir = lang==='ar' ? 'rtl':'ltr';
+    document.getElementById('promptSub').textContent = '';
+    state.current = {correct:item[lang], correctFull:item};
+    const distractIdx = pick(cat.items, 2, correctIdx);
+    options = [correctIdx, ...distractIdx].map(i=>cat.items[i][lang]);
+    renderOption = (v)=>v;
+  }
+  else if(cat.mode==='season'){
+    correctIdx = Math.floor(Math.random()*cat.items.length);
+    const item = cat.items[correctIdx];
+    document.getElementById('promptMain').textContent = item[lang];
+    document.getElementById('promptMain').dir = lang==='ar' ? 'rtl':'ltr';
+    document.getElementById('promptSub').textContent = item.icon;
+    state.current = {correct:item[lang], correctFull:item};
+    const distractIdx = pick(cat.items, 2, correctIdx);
+    options = [correctIdx, ...distractIdx].map(i=>cat.items[i][lang]);
+    renderOption = (v)=>v;
+  }
+
+  // shuffle options while tracking which is correct
+  const correctValue = state.current.correct;
+  const shuffled = options.map((v,i)=>({v,correct:v===correctValue})).sort(()=>Math.random()-0.5);
+
+  const ansWrap = document.getElementById('answers');
+  ansWrap.innerHTML='';
+  shuffled.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'ans-btn c'+i;
+    b.textContent = renderOption(opt.v);
+    b.dir = (cat.mode==='letter' && state.script!=='ar') ? 'ltr' : (lang==='ar'?'rtl':(cat.mode==='number'?'ltr':'ltr'));
+    b.addEventListener('click', ()=>{ unlockAudio(); handleAnswer(b, opt.correct); });
+    ansWrap.appendChild(b);
+  });
+
+  speakCurrent();
+}
+
+function handleAnswer(btn, isCorrect){
+  document.querySelectorAll('.ans-btn').forEach(b=>b.disabled=true);
+  if(isCorrect){
+    btn.classList.add('correct');
+    state.score++;
+    document.getElementById('scoreVal').textContent = state.score;
+    playSound(true);
+    showFeedback(true);
+  } else {
+    btn.classList.add('wrong');
+    playSound(false);
+    // reveal the correct one too
+    document.querySelectorAll('.ans-btn').forEach(b=>{
+      if(b.textContent === state.current.correct) b.classList.add('correct');
+    });
+    showFeedback(false);
+  }
+}
+
+function showFeedback(isCorrect){
+  const fb = document.getElementById('feedback');
+  const item = state.current.correctFull;
+  document.getElementById('fbEmoji').textContent = isCorrect ? '🎉' : '💪';
+  document.getElementById('fbWord').textContent = isCorrect ? 'أحسنت! Bravo! Great job!' : 'حاول مجدداً! Presque! Almost!';
+  const triHtml = (item.ar && item.fr && item.en) ?
+    `<div><b>AR:</b> ${item.ar}</div><div><b>FR:</b> ${item.fr}</div><div><b>EN:</b> ${item.en}</div>` : '';
+  document.getElementById('fbTri').innerHTML = triHtml;
+  document.getElementById('nextBtn').textContent = NEXT_TXT[state.lang];
+  setTimeout(()=> fb.classList.add('show'), isCorrect ? 350 : 500);
+}
+
+/* ---------------- Sounds (Web Audio, no files needed) ---------------- */
+let actx;
+function ctx(){
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function unlockAudio(){
+  const c = ctx();
+  // play a silent blip to fully unlock on mobile browsers
+  const o = c.createOscillator();
+  const g = c.createGain();
+  g.gain.value = 0;
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.01);
+}
+function tone(freq, start, dur, type='sine', gainPeak=0.25){
+  if(state.muted) return;
+  const c = ctx();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  o.connect(g); g.connect(c.destination);
+  const t0 = c.currentTime + start;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gainPeak, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  o.start(t0); o.stop(t0+dur+0.02);
+}
+function playSound(success){
+  if(success){
+    tone(523.25,0,0.18,'triangle'); // C5
+    tone(659.25,0.12,0.18,'triangle'); // E5
+    tone(783.99,0.24,0.3,'triangle'); // G5
+  } else {
+    tone(300,0,0.18,'sawtooth',0.18);
+    tone(190,0.15,0.28,'sawtooth',0.18);
+  }
+}
+
+/* ---------------- Speech (optional TTS) ---------------- */
+let ttsVoices = [];
+if('speechSynthesis' in window){
+  const loadVoices = ()=>{ ttsVoices = window.speechSynthesis.getVoices(); };
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickVoice(langCode){
+  if(!ttsVoices.length) ttsVoices = window.speechSynthesis.getVoices();
+  let v = ttsVoices.find(v=>v.lang === langCode);
+  if(!v) v = ttsVoices.find(v=>v.lang && v.lang.toLowerCase().startsWith(langCode.split('-')[0]));
+  return v || null;
+}
+let ttsBlocked = false;
+function speakCurrent(immediate){
+  if(state.muted) return;
+  if(!('speechSynthesis' in window)){
+    if(immediate) showTtsNotice();
+    return;
+  }
+  try{
+    const synth = window.speechSynthesis;
+    if(synth.paused) synth.resume();
+    const text = document.getElementById('promptMain').textContent;
+    const langCode = SPEECH_CODE[state.lang] || 'en-US';
+    const speakNow = ()=>{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = langCode;
+      const voice = pickVoice(langCode);
+      if(voice) u.voice = voice;
+      u.rate = 0.85;
+      u.pitch = 1.1;
+      u.volume = 1;
+      let started = false;
+      u.onstart = ()=>{ started = true; };
+      u.onerror = ()=>{ if(immediate) showTtsNotice(); };
+      synth.speak(u);
+      if(immediate){
+        setTimeout(()=>{
+          if(!started && !synth.speaking) showTtsNotice();
+        }, 700);
+      }
+    };
+    if(immediate){
+      // called directly from a user tap (e.g. Safari/iOS needs this synchronous)
+      synth.cancel();
+      speakNow();
+    } else {
+      if(synth.speaking || synth.pending) synth.cancel();
+      setTimeout(speakNow, 30);
+    }
+  }catch(e){ if(immediate) showTtsNotice(); }
+}
+
+function showTtsNotice(){
+  if(ttsBlocked) return; // only nag once per session visually, but keep function reusable
+  const sub = document.getElementById('promptSub');
+  const old = sub.textContent;
+  sub.textContent = '🔇 النطق الصوتي غير متاح في هذا العارض — جرّب فتح الملف في متصفح كامل';
+  sub.style.color = '#FF6B6B';
+  sub.style.fontSize = '11px';
+  setTimeout(()=>{ sub.textContent = old; sub.style.color=''; sub.style.fontSize=''; }, 3200);
+}
+</script>
+</body>
+</html>
